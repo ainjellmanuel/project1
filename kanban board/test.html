@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board Tests</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .test-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .test-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .test-case {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-left: 4px solid #e0e0e0;
+            background: #f9f9f9;
+        }
+
+        .test-case.passed {
+            border-left-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .test-case.failed {
+            border-left-color: #f44336;
+            background: #fef1f0;
+        }
+
+        .test-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .test-result {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .test-result.passed {
+            color: #4caf50;
+        }
+
+        .test-result.failed {
+            color: #f44336;
+        }
+
+        .summary {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .summary h2 {
+            margin: 0 0 10px 0;
+            color: white;
+        }
+
+        .summary-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 1.1rem;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Kanban Board Test Suite</h1>
+    <p class="subtitle">Automated tests for Drag API, LocalStorage, and State Management</p>
+
+    <button onclick="runAllTests()">Run All Tests</button>
+
+    <div id="summary" class="summary" style="display: none;">
+        <h2>Test Summary</h2>
+        <div class="summary-stats">
+            <div>Total: <span id="total-tests">0</span></div>
+            <div>Passed: <span id="passed-tests">0</span></div>
+            <div>Failed: <span id="failed-tests">0</span></div>
+        </div>
+    </div>
+
+    <div id="test-results"></div>
+
+    <script>
+        // Test Framework
+        class TestRunner {
+            constructor() {
+                this.tests = [];
+                this.results = [];
+            }
+
+            test(name, fn) {
+                this.tests.push({ name, fn });
+            }
+
+            async run() {
+                this.results = [];
+
+                for (const test of this.tests) {
+                    try {
+                        await test.fn();
+                        this.results.push({ name: test.name, passed: true });
+                    } catch (error) {
+                        this.results.push({
+                            name: test.name,
+                            passed: false,
+                            error: error.message
+                        });
+                    }
+                }
+
+                this.displayResults();
+            }
+
+            displayResults() {
+                const container = document.getElementById('test-results');
+                const summary = document.getElementById('summary');
+                container.innerHTML = '';
+
+                const passed = this.results.filter(r => r.passed).length;
+                const failed = this.results.filter(r => !r.passed).length;
+
+                document.getElementById('total-tests').textContent = this.results.length;
+                document.getElementById('passed-tests').textContent = passed;
+                document.getElementById('failed-tests').textContent = failed;
+                summary.style.display = 'block';
+
+                // Group tests by category
+                const categories = {
+                    'State Management': [],
+                    'LocalStorage': [],
+                    'Drag and Drop API': []
+                };
+
+                this.results.forEach(result => {
+                    if (result.name.includes('State:')) {
+                        categories['State Management'].push(result);
+                    } else if (result.name.includes('LocalStorage:')) {
+                        categories['LocalStorage'].push(result);
+                    } else if (result.name.includes('Drag:')) {
+                        categories['Drag and Drop API'].push(result);
+                    }
+                });
+
+                Object.entries(categories).forEach(([category, tests]) => {
+                    if (tests.length > 0) {
+                        const section = document.createElement('div');
+                        section.className = 'test-section';
+                        section.innerHTML = `<h2>${category}</h2>`;
+
+                        tests.forEach(result => {
+                            const testCase = document.createElement('div');
+                            testCase.className = `test-case ${result.passed ? 'passed' : 'failed'}`;
+
+                            testCase.innerHTML = `
+                                <div class="test-name">${result.name.split(': ')[1]}</div>
+                                <div class="test-result ${result.passed ? 'passed' : 'failed'}">
+                                    ${result.passed ? '✓ PASSED' : '✗ FAILED: ' + result.error}
+                                </div>
+                            `;
+
+                            section.appendChild(testCase);
+                        });
+
+                        container.appendChild(section);
+                    }
+                });
+            }
+        }
+
+        // Mock KanbanBoard class for testing
+        class KanbanBoard {
+            constructor() {
+                this.cards = this.loadFromLocalStorage();
+            }
+
+            generateId() {
+                return 'card_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            loadFromLocalStorage() {
+                const saved = localStorage.getItem('kanbanCards');
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+                return { 'todo': [], 'in-progress': [], 'done': [] };
+            }
+
+            saveToLocalStorage() {
+                localStorage.setItem('kanbanCards', JSON.stringify(this.cards));
+            }
+
+            addCard(column, title, description) {
+                const card = {
+                    id: this.generateId(),
+                    title: title,
+                    description: description
+                };
+
+                if (!this.cards[column]) {
+                    this.cards[column] = [];
+                }
+
+                this.cards[column].push(card);
+                this.saveToLocalStorage();
+                return card;
+            }
+
+            updateCard(cardId, column, title, description) {
+                const card = this.cards[column].find(c => c.id === cardId);
+                if (card) {
+                    card.title = title;
+                    card.description = description;
+                    this.saveToLocalStorage();
+                    return true;
+                }
+                return false;
+            }
+
+            deleteCard(cardId, column) {
+                const initialLength = this.cards[column].length;
+                this.cards[column] = this.cards[column].filter(c => c.id !== cardId);
+                this.saveToLocalStorage();
+                return this.cards[column].length < initialLength;
+            }
+
+            moveCard(cardId, fromColumn, toColumn) {
+                const cardIndex = this.cards[fromColumn].findIndex(c => c.id === cardId);
+                if (cardIndex !== -1) {
+                    const card = this.cards[fromColumn].splice(cardIndex, 1)[0];
+                    if (!this.cards[toColumn]) {
+                        this.cards[toColumn] = [];
+                    }
+                    this.cards[toColumn].push(card);
+                    this.saveToLocalStorage();
+                    return true;
+                }
+                return false;
+            }
+
+            getState() {
+                return { ...this.cards };
+            }
+
+            setState(newState) {
+                this.cards = newState;
+                this.saveToLocalStorage();
+            }
+
+            clearAllData() {
+                this.cards = { 'todo': [], 'in-progress': [], 'done': [] };
+                this.saveToLocalStorage();
+            }
+        }
+
+        // Test Assertions
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function assertEqual(actual, expected, message) {
+            if (actual !== expected) {
+                throw new Error(`${message}. Expected: ${expected}, Got: ${actual}`);
+            }
+        }
+
+        function assertNotNull(value, message) {
+            if (value === null || value === undefined) {
+                throw new Error(message);
+            }
+        }
+
+        // Initialize Test Runner
+        const runner = new TestRunner();
+
+        // STATE MANAGEMENT TESTS
+        runner.test('State: Should initialize with empty state', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+            const state = board.getState();
+
+            assert(state.todo instanceof Array, 'Todo should be an array');
+            assert(state['in-progress'] instanceof Array, 'In-progress should be an array');
+            assert(state.done instanceof Array, 'Done should be an array');
+        });
+
+        runner.test('State: Should add card to todo column', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+
+            const card = board.addCard('todo', 'Test Card', 'Test Description');
+            const state = board.getState();
+
+            assertEqual(state.todo.length, 1, 'Todo should have 1 card');
+            assertEqual(state.todo[0].title, 'Test Card', 'Card title should match');
+        });
+
+        runner.test('State: Should update card correctly', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+
+            const card = board.addCard('todo', 'Original Title', 'Original Description');
+            board.updateCard(card.id, 'todo', 'Updated Title', 'Updated Description');
+
+            const state = board.getState();
+            assertEqual(state.todo[0].title, 'Updated Title', 'Card title should be updated');
+            assertEqual(state.todo[0].description, 'Updated Description', 'Card description should be updated');
+        });
+
+        runner.test('State: Should delete card correctly', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+
+            const card = board.addCard('todo', 'Test Card', 'Test Description');
+            const deleted = board.deleteCard(card.id, 'todo');
+
+            assert(deleted, 'Delete should return true');
+            assertEqual(board.getState().todo.length, 0, 'Todo should be empty after delete');
+        });
+
+        runner.test('State: Should move card between columns', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+
+            const card = board.addCard('todo', 'Test Card', 'Test Description');
+            board.moveCard(card.id, 'todo', 'in-progress');
+
+            const state = board.getState();
+            assertEqual(state.todo.length, 0, 'Todo should be empty');
+            assertEqual(state['in-progress'].length, 1, 'In-progress should have 1 card');
+            assertEqual(state['in-progress'][0].title, 'Test Card', 'Moved card should retain data');
+        });
+
+        runner.test('State: Should generate unique IDs', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+
+            const card1 = board.addCard('todo', 'Card 1', 'Description 1');
+            const card2 = board.addCard('todo', 'Card 2', 'Description 2');
+
+            assert(card1.id !== card2.id, 'Card IDs should be unique');
+        });
+
+        // LOCALSTORAGE TESTS
+        runner.test('LocalStorage: Should persist data to localStorage', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+
+            board.addCard('todo', 'Persistent Card', 'This should persist');
+
+            const saved = localStorage.getItem('kanbanCards');
+            assertNotNull(saved, 'Data should be saved to localStorage');
+
+            const parsed = JSON.parse(saved);
+            assertEqual(parsed.todo.length, 1, 'Saved data should contain 1 card');
+        });
+
+        runner.test('LocalStorage: Should load data from localStorage', () => {
+            localStorage.clear();
+            const board1 = new KanbanBoard();
+            board1.addCard('todo', 'Test Card', 'Test Description');
+
+            const board2 = new KanbanBoard();
+            const state = board2.getState();
+
+            assertEqual(state.todo.length, 1, 'New instance should load existing data');
+            assertEqual(state.todo[0].title, 'Test Card', 'Loaded data should match');
+        });
+
+        runner.test('LocalStorage: Should update localStorage on card operations', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+
+            const card = board.addCard('todo', 'Card 1', 'Description');
+            board.moveCard(card.id, 'todo', 'done');
+
+            const saved = JSON.parse(localStorage.getItem('kanbanCards'));
+            assertEqual(saved.done.length, 1, 'LocalStorage should reflect moved card');
+            assertEqual(saved.todo.length, 0, 'LocalStorage should show empty todo');
+        });
+
+        runner.test('LocalStorage: Should handle empty localStorage', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+            const state = board.getState();
+
+            assert(state.todo instanceof Array, 'Should initialize with empty arrays');
+            assertEqual(state.todo.length, 0, 'Should start with no cards');
+        });
+
+        // DRAG AND DROP API TESTS
+        runner.test('Drag: DataTransfer should support required properties', () => {
+            const dt = new DataTransfer();
+
+            assert('effectAllowed' in dt, 'DataTransfer should have effectAllowed');
+            assert('dropEffect' in dt, 'DataTransfer should have dropEffect');
+            assert(typeof dt.setData === 'function', 'DataTransfer should have setData method');
+            assert(typeof dt.getData === 'function', 'DataTransfer should have getData method');
+        });
+
+        runner.test('Drag: DataTransfer should store and retrieve data', () => {
+            const dt = new DataTransfer();
+
+            dt.setData('text/plain', 'test data');
+            const retrieved = dt.getData('text/plain');
+
+            assertEqual(retrieved, 'test data', 'DataTransfer should retrieve stored data');
+        });
+
+        runner.test('Drag: Should handle multiple data types', () => {
+            const dt = new DataTransfer();
+
+            dt.setData('text/plain', 'plain text');
+            dt.setData('text/html', '<p>html text</p>');
+            dt.setData('cardId', 'card_123');
+
+            assertEqual(dt.getData('text/plain'), 'plain text', 'Should retrieve plain text');
+            assertEqual(dt.getData('text/html'), '<p>html text</p>', 'Should retrieve HTML');
+            assertEqual(dt.getData('cardId'), 'card_123', 'Should retrieve custom data');
+        });
+
+        runner.test('Drag: DragEvent should be constructable', () => {
+            const dragEvent = new DragEvent('dragstart', {
+                bubbles: true,
+                cancelable: true,
+                dataTransfer: new DataTransfer()
+            });
+
+            assertNotNull(dragEvent.dataTransfer, 'DragEvent should have dataTransfer');
+            assertEqual(dragEvent.type, 'dragstart', 'DragEvent type should match');
+        });
+
+        runner.test('Drag: Should simulate drag and drop workflow', () => {
+            localStorage.clear();
+            const board = new KanbanBoard();
+
+            // Add a card to todo
+            const card = board.addCard('todo', 'Draggable Card', 'Test drag');
+
+            // Simulate drag start
+            const dt = new DataTransfer();
+            dt.setData('cardId', card.id);
+            dt.setData('fromColumn', 'todo');
+
+            // Simulate drop
+            const cardId = dt.getData('cardId');
+            const fromColumn = dt.getData('fromColumn');
+            const toColumn = 'done';
+
+            board.moveCard(cardId, fromColumn, toColumn);
+
+            const state = board.getState();
+            assertEqual(state.done.length, 1, 'Card should be in done column');
+            assertEqual(state.todo.length, 0, 'Card should be removed from todo');
+        });
+
+        runner.test('Drag: Element draggable attribute should be settable', () => {
+            const div = document.createElement('div');
+            div.draggable = true;
+
+            assert(div.draggable === true, 'Element should be draggable');
+        });
+
+        // Run tests function
+        function runAllTests() {
+            runner.run();
+        }
+
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            console.log('Test suite loaded. Click "Run All Tests" to execute.');
+        });
+    </script>
+</body>
+</html>

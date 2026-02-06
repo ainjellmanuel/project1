@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Pixel Canvas</title>
+    <link rel="stylesheet" href="mobile-pixel-canvas.css">
+</head>
+<body>
+    <h1>🎨 Mobile Pixel Canvas</h1>
+
+    <div id="main-container">
+        <div id="canvas-container">
+            <div id="pixel-canvas"></div>
+        </div>
+
+        <div id="controls">
+            <div class="control-group">
+                <label>Recent Colors</label>
+                <div id="recent-colors"></div>
+            </div>
+
+            <div class="control-group">
+                <label for="color-picker">Pick a Color</label>
+                <input type="color" id="color-picker" value="#000000">
+                <div class="current-color">
+                    Current: <div class="color-preview" id="color-preview"></div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button id="erase-btn">Eraser</button>
+                <button id="clear-btn">Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="mobile-pixel-canvas.js"></script>
+</body>
+</html>

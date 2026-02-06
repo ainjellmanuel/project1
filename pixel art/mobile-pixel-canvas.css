@@ -1,0 +1,241 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px;
+    background: linear-gradient(135deg, #fff5e6 0%, #ffe4d1 100%);
+    min-height: 100vh;
+}
+
+h1 {
+    margin-bottom: 30px;
+    font-size: 26px;
+    color: #8b5e3c;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+#main-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    align-items: center;
+    max-width: 100%;
+}
+
+#canvas-container {
+    background: #fff;
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(222, 165, 132, 0.15);
+}
+
+#pixel-canvas {
+    display: grid;
+    grid-template-columns: repeat(25, 10px);
+    grid-template-rows: repeat(35, 10px);
+    gap: 1px;
+    background-color: #f5ebe0;
+    border: none;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.pixel {
+    width: 10px;
+    height: 10px;
+    background-color: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.pixel:hover {
+    opacity: 0.8;
+}
+
+#controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    background: #fff;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(222, 165, 132, 0.15);
+    width: 100%;
+    max-width: 280px;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+label {
+    font-weight: 500;
+    color: #8b5e3c;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#color-picker {
+    width: 100%;
+    height: 55px;
+    border: 3px solid #f4d5bc;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.3s;
+}
+
+#color-picker:hover {
+    border-color: #e6b89c;
+}
+
+.button-group {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+}
+
+button {
+    flex: 1;
+    padding: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#erase-btn {
+    background: linear-gradient(135deg, #ffb4a2 0%, #ff9a84 100%);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 154, 132, 0.3);
+}
+
+#erase-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 154, 132, 0.4);
+}
+
+#erase-btn.active {
+    background: linear-gradient(135deg, #ff8b73 0%, #ff6b51 100%);
+    transform: translateY(0);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+#clear-btn {
+    background: linear-gradient(135deg, #ffd9a0 0%, #ffbe76 100%);
+    color: #8b5e3c;
+    box-shadow: 0 4px 12px rgba(255, 190, 118, 0.3);
+}
+
+#clear-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 190, 118, 0.4);
+}
+
+.current-color {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #a67c52;
+    font-weight: 500;
+}
+
+.color-preview {
+    width: 35px;
+    height: 35px;
+    border: 3px solid #f4d5bc;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(222, 165, 132, 0.2);
+}
+
+#recent-colors {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 10px;
+    background-color: #fef9f3;
+    border-radius: 10px;
+    border: 2px dashed #f4d5bc;
+}
+
+.recent-color-swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 2px solid #f4d5bc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(222, 165, 132, 0.15);
+}
+
+.recent-color-swatch:hover {
+    transform: scale(1.15);
+    box-shadow: 0 4px 12px rgba(222, 165, 132, 0.3);
+    border-color: #e6b89c;
+}
+
+.recent-color-swatch:active {
+    transform: scale(1.05);
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    body {
+        padding: 20px 10px;
+    }
+
+    h1 {
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    #canvas-container {
+        padding: 10px;
+    }
+
+    #pixel-canvas {
+        transform: scale(0.9);
+        transform-origin: center;
+    }
+
+    #controls {
+        max-width: 250px;
+        padding: 20px;
+    }
+
+    button {
+        font-size: 11px;
+        padding: 12px;
+    }
+}
+
+@media (max-width: 320px) {
+    #pixel-canvas {
+        transform: scale(0.8);
+    }
+
+    #controls {
+        max-width: 220px;
+    }
+}
